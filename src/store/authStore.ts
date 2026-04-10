@@ -1,22 +1,31 @@
-// src/store/authStore.ts
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { UserResponse } from '@/types/api';
+
+interface User {
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  role: 'admin' | 'teacher' | 'student';
+  school_id: string;
+  is_active: boolean;
+  phone?: string;
+}
 
 interface AuthState {
   token: string | null;
-  user: UserResponse | null;
-  setAuth: (token: string, user: UserResponse) => void;
-  logout: () => void;
+  user:  User | null;
+  setAuth:   (token: string, user: User) => void;
+  clearAuth: () => void;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       token: null,
-      user: null,
-      setAuth: (token, user) => set({ token, user }),
-      logout: () => set({ token: null, user: null }),
+      user:  null,
+      setAuth:   (token, user) => set({ token, user }),
+      clearAuth: () => set({ token: null, user: null }), // persist middleware handles localStorage
     }),
     { name: 'auth-storage' }
   )
